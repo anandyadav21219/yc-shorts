@@ -1,32 +1,32 @@
-# yc-shorts — Why Bhai
+# Why Bhai — long-form Hindi YouTube channel
 
-Faceless Hindi YouTube Shorts: how everyday things work, in 3D. **From 2026-11-20 every Short is an
-image Short:** each post is planned in markdown, each spoken phrase gets one stylized 3D image made in
-ChatGPT from a paste-ready prompt file, and the images are put together on this Mac with a slow move per
-image, burnt-in Hindi captions and the narration. The Hindi narration is an ElevenLabs voice (Anand
-makes the take from the script and sends a voice-only MP3). The Three.js code pipeline is retired and
-its template post was deleted (2026-11-20). The thumbnail is also made in ChatGPT from a context
-prompt with a Devanagari headline. Write it with the `thumbnail-prompt` skill
-(`.claude/skills/thumbnail-prompt/`, rules in `playbook/thumbnail.md`). Accuracy comes first: every
-image is built from a fact-checked mechanism.
+Faceless Hindi YouTube channel. **Only long 16:9 videos, made from still 3D images with a Hindi voice.**
+No Shorts, no Reels, no vertical video, no AI video clips (Anand's call, 2026-11-24; confirmed 2026-12-01).
+The folder is still called `yc-shorts` from the Shorts days — the name means nothing now. Niche (unchanged): "पहले कैसे चलता था?", how life worked before modern things.
+Anand writes nothing by hand: Claude is the **director** (ideas, research, script, shot plans, image prompts, file naming). Anand makes
+the ElevenLabs voice, makes or approves the images, and edits in the Edits app. Accuracy comes first.
 
-## Read first, instead of re-researching
-- `NICHE.md` — channel look, colours, typography, YouTube metadata and title rules
-- `playbook/` — reusable how-to. `image-shorts.md` covers the image workflow: one prompt file per
-  image, the shared style block, hero images for consistency, checks, and putting the video together.
-  Also: story formula and Hindi VO word budget, thumbnail rules, the mechanism-research method, and
-  the post README template
-- `tools/build/` — the video build script (`build.py`) and the Devanagari caption renderer; copy into a new post
-- `SUGGESTED_IDEAS.md` — do-not-repeat list: exclude these when suggesting ideas, and log new ones there
-- `PUBLISHED.md` — what's live: links, titles used, and stats at 24 h / 7 d / 28 d, plus lessons learned
-- `INSTAGRAM_FACEBOOK.md` — Instagram + Facebook Page setup and the Reel routine for every post
-- `posts/<slug>/` — one folder per Short: `README.md` (fact sheet, script, image list), `prompts/`
-  (one ChatGPT prompt per image), `images/`, the MP4, `thumbnail-prompt.md` and `upload.md` (YouTube +
-  Instagram/Facebook fields in one file). Once a post is live, only `<slug>.mp4`, `thumbnail.png` and
-  `upload.md` are kept (Anand's call, 2026-11-21). Working files of past posts are in git history
+## How every video is made
+Read **`playbook/long-form-workflow.md`** before any work; it covers every step for every post. In short:
+1. Every shot is its own full image that tells its own few words, under 2 seconds, cut at the voice pauses. No crops or reuse.
+2. Plan table first → his OK → prompts in numbered files (a whole clip when he asks for one: scenes, then prompts, no OK per part). Style is never in the prompt: **`playbook/DESIGN.md`** is attached to each one.
+3. In chat: short, simple English. For prompts give shot number, time, title and the prompt only.
+4. Images in his ChatGPT tabs only when he asks (`playbook/long-form-workflow.md`); never download, publish or commit unasked.
+5. Don't assume which post, clip or step he wants. Use his words; if he says "next" or "continue", read that post's `README.md`
+   (*Status*) and carry on from there. Update *Status* at the end of each job.
+
+## Read when needed
+- `playbook/README.md` — map of the playbook
+- `playbook/long-form-workflow.md` — every step of every long video (read this first)
+- `playbook/long-form-images.md` — what worked and failed in prompts, words that mislead image models
+- `playbook/DESIGN.md` · `DESIGN-ILLUSTRATION.md` · `DESIGN-VECTOR-EDITORIAL.md` — the style file attached to each prompt; the post's README says which one it uses
+- `playbook/RULES-ANY-CHANNEL.md` — scene, prompt and image rules with no topic, to reuse on another channel
+- `SUGGESTED_IDEAS.md` — do-not-repeat list; log every new idea there
+- `PUBLISHED.md` — what's live, stats, lessons
+- `tools/build/align.py` — phrase times from a voice clip
+- `posts/<slug>/README.md` — that post's facts, sources, cast, places and status. Once a post is live, only `<slug>.mp4`,
+  `thumbnail.png` and `upload.md` are kept (Anand's call, 2026-11-21)
 
 ## Keep it reusable
-- Anything learned that applies beyond one object (prompting, consistency, framing, voice pacing, what
-  worked or failed) goes into the matching `playbook/` file.
-- Object-specific facts and sources stay in that post's README (*Mechanism check*).
+- Anything that helps beyond one post goes into the matching `playbook/` file. One post's facts stay in its README.
 - Tool facts carry a "checked" date. Re-check only when something looks off.
