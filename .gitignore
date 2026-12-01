@@ -4,3 +4,12 @@
 
 # macOS
 .DS_Store
+.idea/
+
+# Generated images and voice files stay on the Mac, not in git
+generated-images/
+final-images/
+motion/
+images/
+*.mp3
+*.wav
