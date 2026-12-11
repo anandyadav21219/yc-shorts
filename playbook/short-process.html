@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short Process Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Mukta:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: ten step cards on one left-to-right track over a bone-paper board,
+   reference panels parked below. Zooming is the only reading control. */
+:root{
+  --paper:#f3ede0;
+  --card:#fffdf7;
+  --sand:#ded2bb;
+  --navy:#17223b;
+  --navy-soft:#4a5674;
+  --slate:#8294ad;
+  --tomato:#e04e26;
+  --mustard:#e8a81c;
+
+  --display:"Archivo Black","Arial Black",system-ui,sans-serif;
+  --body:"Mukta","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+
+  --shadow:0 2px 2px rgba(23,34,59,.04),0 12px 28px rgba(23,34,59,.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--paper);color:var(--navy);
+  font-family:var(--body);overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------------- top bar ---------------- */
+#bar{
+  position:fixed;inset:0 0 auto 0;z-index:20;
+  display:flex;align-items:center;gap:20px;
+  height:68px;padding:0 24px;
+  background:rgba(243,237,224,.94);
+  border-bottom:1px solid var(--sand);
+  backdrop-filter:blur(10px);
+}
+#bar h1{
+  font-family:var(--display);font-size:18px;margin:0;
+  letter-spacing:-.01em;white-space:nowrap;
+}
+#bar h1 em{font-style:normal;color:var(--tomato)}
+.spacer{flex:1}
+#chips{display:flex;gap:5px}
+button{
+  font-family:var(--body);font-weight:800;font-size:14px;
+  color:var(--navy);background:var(--card);
+  border:1px solid var(--sand);border-radius:10px;
+  padding:0 13px;height:36px;cursor:pointer;line-height:1;
+  transition:background .12s,color .12s,border-color .12s;
+}
+button:hover{background:var(--navy);color:var(--paper);border-color:var(--navy)}
+button:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+#chips button{width:36px;flex:none;padding:0;font-family:var(--display);font-size:14px}
+#zoomval{
+  font-family:var(--mono);font-size:13px;color:var(--navy-soft);
+  min-width:50px;text-align:center;font-variant-numeric:tabular-nums;
+}
+.hint{font-size:14px;color:var(--navy-soft);white-space:nowrap}
+.tools{display:flex;align-items:center;gap:6px;flex:none}
+#chips{overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#chips::-webkit-scrollbar{display:none}
+@media (max-width:1180px){ .hint{display:none} }
+@media (max-width:860px){ #bar h1{font-size:15px} #chips{max-width:230px} }
+
+/* ---------------- board ---------------- */
+#stage{position:fixed;inset:68px 0 0 0;cursor:grab;touch-action:none;overflow:hidden}
+#stage.drag{cursor:grabbing}
+#board{
+  position:absolute;top:0;left:0;width:7320px;height:1700px;
+  transform-origin:0 0;
+  background:
+    radial-gradient(circle at 1px 1px,rgba(23,34,59,.10) 1.4px,transparent 0) 0 0/52px 52px,
+    var(--paper);
+}
+
+/* ---------------- the track ---------------- */
+.rail{
+  position:absolute;top:400px;left:180px;width:5680px;height:2px;
+  background:repeating-linear-gradient(90deg,var(--sand) 0 14px,transparent 14px 26px);
+}
+.phase{
+  position:absolute;top:44px;height:34px;
+  display:flex;align-items:center;gap:10px;
+  font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--navy-soft);
+}
+.phase::before{content:"";width:28px;height:4px;border-radius:2px;background:currentColor;opacity:.5}
+
+.step{
+  position:absolute;top:120px;width:450px;min-height:560px;
+  background:var(--card);
+  border:1px solid var(--sand);
+  border-radius:22px;
+  padding:30px 30px 26px;
+  display:flex;flex-direction:column;
+  box-shadow:var(--shadow);
+}
+.step::before{
+  content:"";position:absolute;left:30px;right:30px;top:0;height:5px;
+  border-radius:0 0 4px 4px;background:var(--accent);
+}
+.step.me{--accent:var(--mustard)}
+.step.anand{--accent:var(--tomato)}
+.step.both{--accent:var(--slate)}
+
+.head{display:flex;align-items:flex-start;gap:16px;margin-bottom:4px}
+.num{
+  font-family:var(--display);font-size:34px;line-height:1;
+  color:var(--accent);flex:none;width:46px;
+  font-variant-numeric:tabular-nums;
+}
+.icon{margin-left:auto;flex:none;opacity:.9}
+.icon svg{display:block}
+
+.step h2{
+  font-family:var(--display);font-size:29px;line-height:1.12;
+  margin:14px 0 0;letter-spacing:-.015em;text-wrap:balance;
+}
+.who{
+  align-self:flex-start;margin:16px 0 18px;
+  font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  padding:6px 13px;border-radius:999px;
+  background:var(--accent);color:#fff;
+}
+.step.both .who{color:var(--navy)}
+
+.step ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:13px}
+.step li{
+  font-size:17px;line-height:1.44;color:var(--navy-soft);
+  padding-left:20px;position:relative;
+}
+.step li::before{
+  content:"";position:absolute;left:0;top:10px;
+  width:7px;height:7px;border-radius:50%;background:var(--accent);
+}
+.step li b{color:var(--navy);font-weight:800}
+.step code{
+  font-family:var(--mono);font-size:13px;
+  background:#f0ebdd;border:1px solid var(--sand);
+  padding:1px 6px;border-radius:5px;color:var(--navy);
+}
+
+.out{
+  margin-top:auto;padding-top:18px;border-top:1px solid var(--sand);
+  display:flex;align-items:center;gap:12px;
+}
+.out span{
+  font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--slate);flex:none;
+}
+.out b{
+  font-family:var(--mono);font-weight:400;font-size:13.5px;color:var(--navy);
+  word-break:break-all;line-height:1.4;
+}
+.gate{
+  position:absolute;width:450px;
+  display:flex;justify-content:center;
+}
+.gate span{
+  font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:#fff;background:var(--navy);padding:9px 20px;border-radius:999px;
+  box-shadow:var(--shadow);
+}
+
+/* ---------------- panels ---------------- */
+.panel{
+  position:absolute;top:880px;min-height:700px;
+  background:var(--card);border:1px solid var(--sand);
+  border-radius:22px;padding:30px;box-shadow:var(--shadow);
+}
+.panel h3{
+  font-family:var(--display);font-size:23px;margin:0;letter-spacing:-.01em;
+}
+.panel .sub{font-size:15px;color:var(--navy-soft);margin:6px 0 24px;line-height:1.4}
+.panel .note{font-size:15.5px;line-height:1.5;color:var(--navy-soft);margin:20px 0 0}
+.panel .note b{color:var(--navy)}
+
+/* frame */
+#p-frame{left:180px;width:780px}
+.framewrap{display:flex;gap:26px}
+.frame{
+  position:relative;width:216px;height:384px;flex:none;
+  border-radius:12px;overflow:hidden;border:1px solid var(--sand);
+  background:linear-gradient(168deg,#f6c667 0%,#efb74b 46%,#d9a455 46%,#c0954a 72%,#a9834a 100%);
+  display:grid;place-items:center;
+}
+.fullmark{
+  font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;text-align:center;
+  color:#6b4e07;background:rgba(255,255,255,.62);padding:9px 13px;border-radius:8px;line-height:1.45;
+}
+.zone{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.z1{top:0;height:60px;background:repeating-linear-gradient(45deg,#ded2bb 0 6px,#e7dfcd 6px 12px);color:var(--navy-soft)}
+.z2{top:60px;height:176px;background:#f6c667;color:#6b4e07}
+.z2.full{top:0;height:312px}
+.z3{top:236px;height:76px;background:rgba(224,78,38,.22);color:#9c3417;
+  border-top:1.5px dashed var(--tomato);border-bottom:1.5px dashed var(--tomato)}
+.z4{top:312px;height:72px;background:repeating-linear-gradient(45deg,#ded2bb 0 6px,#e7dfcd 6px 12px);color:var(--navy-soft)}
+.pillmark{
+  position:absolute;top:274px;left:50%;transform:translate(-50%,-50%);
+  background:rgba(23,34,59,.92);color:#fff;
+  font-size:12px;font-weight:800;padding:7px 14px;border-radius:9px;white-space:nowrap;
+}
+.pillmark em{color:var(--mustard);font-style:normal}
+.ylist{display:flex;flex-direction:column;gap:17px;padding-top:2px}
+.ylist > div{display:flex;gap:12px;align-items:baseline}
+.ylist code{
+  font-family:var(--mono);font-size:12.5px;color:var(--navy);
+  background:#f0ebdd;border:1px solid var(--sand);padding:3px 8px;border-radius:6px;flex:none;
+}
+.ylist p{margin:0;font-size:15.5px;line-height:1.38;color:var(--navy-soft)}
+.ylist p b{color:var(--navy)}
+
+/* five beats */
+#p-beats{left:1020px;width:760px}
+.beats{margin:0;padding:0;list-style:none;counter-reset:b;display:flex;flex-direction:column;gap:17px}
+.beats li{counter-increment:b;display:grid;grid-template-columns:30px 1fr;gap:0 14px;align-items:baseline}
+.beats li::before{
+  content:counter(b);font-family:var(--display);font-size:13px;color:#fff;background:var(--mustard);
+  width:30px;height:30px;border-radius:9px;display:grid;place-items:center;grid-row:span 3;align-self:start;
+}
+.bn{font-family:var(--display);font-size:17px;letter-spacing:-.01em}
+.beats p{margin:3px 0 0;font-size:15.5px;line-height:1.38;color:var(--navy-soft);grid-column:2}
+.beats p b{color:var(--navy)}
+.beats q{
+  grid-column:2;display:block;margin-top:6px;quotes:none;
+  font-size:15px;line-height:1.4;color:var(--navy);
+  background:#f0ebdd;border-left:3px solid var(--mustard);
+  padding:8px 12px;border-radius:0 8px 8px 0;
+}
+
+/* caption */
+#p-caption{left:1840px;width:860px}
+.ctype{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--sand)}
+.ctype:last-child{border:0;padding:0;margin:0}
+.chead{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.chead h4{font-family:var(--display);font-size:20px;margin:0;letter-spacing:-.01em}
+.cbadge{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;color:#fff}
+.cbadge.must{background:var(--tomato)}
+.cbadge.opt{background:var(--slate)}
+.ctype > p{margin:0;font-size:15.5px;line-height:1.45;color:var(--navy-soft)}
+.ctype > p b{color:var(--navy)}
+.overlay{
+  position:relative;height:190px;margin:18px 0;border-radius:14px;overflow:hidden;
+  background:linear-gradient(165deg,#f6c667 0%,#efb74b 55%,#d9a455 55%,#c89a4e 100%);
+  border:1px solid var(--sand);
+}
+.ov{
+  position:absolute;font-weight:800;font-size:19px;color:#fff;
+  background:rgba(23,34,59,.92);padding:9px 16px;border-radius:11px;
+  box-shadow:0 8px 20px rgba(23,34,59,.28);
+}
+.o1{top:26px;left:30px}
+.o2{top:78px;left:120px;background:var(--tomato)}
+.o3{top:130px;left:52px;background:var(--mustard);color:var(--navy)}
+.ovtag{
+  position:absolute;right:14px;bottom:12px;font-size:10.5px;font-weight:800;
+  letter-spacing:.08em;text-transform:uppercase;color:#6b4e07;
+  background:rgba(255,255,255,.7);padding:5px 9px;border-radius:6px;
+}
+.clist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.clist li{font-size:15.5px;line-height:1.4;color:var(--navy-soft);padding-left:18px;position:relative}
+.clist li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;
+  background:var(--tomato)}
+.clist b{color:var(--navy);font-weight:800}
+.capdemo{display:flex;align-items:center;gap:20px;margin-bottom:18px}
+.capdemo .tag{
+  font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--slate);width:104px;flex:none;text-align:right;line-height:1.35;
+}
+.pill{
+  font-family:var(--body);font-weight:800;font-size:28px;line-height:1;
+  padding:14px 24px;border-radius:14px;
+  background:rgba(23,34,59,.92);color:#fff;
+}
+.pill .red{color:var(--tomato)}
+.pill .yel{color:var(--mustard)}
+.pill.hook{background:var(--tomato);font-size:30px}
+.pill.end{background:var(--mustard);color:var(--navy)}
+.capspecs{
+  display:grid;grid-template-columns:1fr 1fr;gap:0 34px;margin-top:26px;
+  border-top:1px solid var(--sand);
+}
+.capspecs div{
+  display:flex;justify-content:space-between;gap:14px;
+  font-size:15.5px;padding:9px 0;border-bottom:1px solid var(--sand);
+}
+.capspecs span:first-child{color:var(--navy-soft)}
+.capspecs span:last-child{font-family:var(--mono);font-size:13px;text-align:right}
+
+/* timing */
+#p-timing{left:1840px;width:880px}
+.wave{position:relative;height:160px;margin:4px 0 16px;
+  background:#f0ebdd;border:1px solid var(--sand);border-radius:14px;overflow:hidden}
+.blk{position:absolute;top:38px;height:84px;border-radius:8px;background:var(--slate);
+  display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}
+.cut{position:absolute;top:0;bottom:0;width:2.5px;background:var(--tomato)}
+.cut.plain{background:var(--slate);width:2px}
+.cut.plain::after{background:var(--slate)}
+.cutlabel.plain{color:var(--navy-soft);font-weight:400}
+.cut::after{content:"";position:absolute;top:-6px;left:-6px;width:15px;height:15px;
+  border-radius:50%;background:var(--tomato)}
+.cutlabel{position:absolute;bottom:8px;transform:translateX(-50%);
+  font-family:var(--mono);font-size:11px;font-weight:700;color:var(--tomato)}
+.legend{display:flex;gap:28px;flex-wrap:wrap;font-size:15px;color:var(--navy-soft)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px}
+
+/* held shot */
+#p-held{left:2780px;width:820px}
+.heldwrap{display:flex;gap:14px}
+.heldimg{
+  position:relative;flex:1;height:238px;border-radius:12px;overflow:hidden;
+  background:linear-gradient(170deg,#f6c667 0%,#f0b94e 52%,#dcae56 52%,#cfa24c 100%);
+  border:1px solid var(--sand);display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;
+}
+.heldtag{
+  position:absolute;top:9px;left:9px;font-size:9.5px;font-weight:800;letter-spacing:.09em;
+  text-transform:uppercase;color:#6b4e07;background:rgba(255,255,255,.65);padding:4px 7px;border-radius:5px;
+}
+.heldcap{
+  font-weight:800;font-size:17px;color:#fff;background:rgba(23,34,59,.92);
+  padding:9px 15px;border-radius:10px;
+}
+.heldbar{
+  margin:12px 0 0;text-align:center;position:relative;
+}
+.heldbar::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--sand)}
+.heldbar span{
+  position:relative;background:var(--card);padding:0 14px;
+  font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--navy-soft);
+}
+.heldrules{margin:22px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.heldrules li{
+  font-size:15.5px;line-height:1.4;color:var(--navy-soft);padding-left:18px;position:relative;
+}
+.heldrules li::before{
+  content:"";position:absolute;left:0;top:9px;width:7px;height:7px;border-radius:50%;background:var(--mustard);
+}
+.heldrules b{color:var(--navy);font-weight:800}
+
+/* colour */
+#p-colour{left:3660px;width:840px}
+.cx{display:flex;flex-direction:column;gap:18px;margin-bottom:22px}
+.cxrow{display:flex;gap:18px;align-items:flex-start}
+.cxswatch{display:flex;flex-direction:column;gap:4px;flex:none;width:58px}
+.cxswatch span,.cxswatch b{height:26px;border-radius:6px;border:1px solid rgba(23,34,59,.14);display:block}
+.cxswatch b{height:34px;border-radius:7px;box-shadow:0 3px 10px rgba(23,34,59,.22)}
+.cxrow p{margin:0;font-size:15.5px;line-height:1.42;color:var(--navy-soft)}
+.cxrow p b{color:var(--navy)}
+.cxlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:11px}
+.cxlist li{font-size:15.5px;line-height:1.4;color:var(--navy-soft);padding-left:18px;position:relative}
+.cxlist li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;border-radius:50%;background:var(--navy)}
+.cxlist b{color:var(--navy);font-weight:800}
+.srow p b{color:var(--navy)}
+
+/* rules */
+#p-rules{left:4560px;width:720px}
+.hardlist{display:flex;flex-direction:column;gap:15px;margin:0;padding:0;counter-reset:r}
+.hardlist li{
+  list-style:none;display:flex;gap:15px;align-items:flex-start;
+  font-size:16.5px;line-height:1.4;color:var(--navy-soft);
+}
+.hardlist li::before{
+  counter-increment:r;content:counter(r);
+  font-family:var(--display);font-size:13px;color:#fff;background:var(--navy);
+  width:27px;height:27px;border-radius:8px;display:grid;place-items:center;flex:none;margin-top:1px;
+}
+.hardlist b{color:var(--navy);font-weight:800}
+
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <h1>Why Bhai <em>&middot;</em> how a short gets made</h1>
+  <div id="chips"></div>
+  <div class="spacer"></div>
+  <span class="hint">drag to move &middot; scroll to zoom &middot; tap a number to jump</span>
+  <div class="tools">
+    <button id="out" aria-label="Zoom out">&minus;</button>
+    <span id="zoomval">100%</span>
+    <button id="in" aria-label="Zoom in">+</button>
+    <button id="fit">Fit all</button>
+  </div>
+</div>
+
+<div id="stage"><div id="board">
+
+  <div class="rail"></div>
+  <div class="phase" style="left:180px">Plan</div>
+  <div class="phase" style="left:1920px">Draw &amp; Animate</div>
+  <div class="phase" style="left:4240px">Ship</div>
+
+  <!-- ============ panels ============ -->
+
+  <section class="panel" id="p-frame">
+    <h3>Full screen</h3>
+    <p class="sub">1080 &times; 1920. One picture, no zones.</p>
+    <div class="framewrap">
+      <div class="frame"><span class="fullmark">the whole frame<br>is the picture</span></div>
+      <div class="ylist">
+        <div><p><b>The frame is never divided.</b> No band kept clear, no strip for captions, no area set
+          aside for anything. The scene runs to all four edges.</p></div>
+        <div><p><b>Compose it to work full screen.</b> A picture that only reads in its middle is a bad
+          picture. The subject sits where the scene wants it, and the corners are part of the shot.</p></div>
+        <div><p><b>Captions come later and go on top.</b> They are elements laid over a finished picture at
+          step 9, so nothing here is planned around them.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-beats">
+    <h3>Shaping the script</h3>
+    <p class="sub">Not a template. The story is read first, then the shape is decided for that story.</p>
+    <ol class="beats">
+      <li><span class="bn">Find what is actually surprising</span>
+        <p>Read the research and name the one thing a viewer would not have guessed. Not the most famous
+        fact &mdash; the one that changes how they see the thing.</p></li>
+      <li><span class="bn">Build the hook out of that</span>
+        <p>The opening comes from this story's own surprise, never from a pattern copied off another short.
+        Its job is to make the next line feel necessary.</p></li>
+      <li><span class="bn">Decide what is held back, and until when</span>
+        <p>If the hook gives everything away there is nothing to stay for. Choose the moment the answer
+        lands, and keep it shut until then.</p></li>
+      <li><span class="bn">Keep only the facts that earn a place</span>
+        <p>A date, a number or a name goes in when it makes the story land harder. A fact that is merely
+        true gets cut.</p></li>
+      <li><span class="bn">Land the ending as hard as the hook</span>
+        <p>The last story line, before the subscribe line, pays something off: the twist, the held-back answer,
+        or a line that flips the opening. One shape that keeps working is <b>hook, a few fast beats, twist in
+        the last line</b> &mdash; used when the story really has a twist, never as the template.</p></li>
+      <li><span class="bn">Read it like a viewer before the voice</span>
+        <p>Mark anything slow &mdash; a run of dates, a repeated point, a sentence that sounds flat out loud
+        &mdash; and cut it, or let the picture carry it.</p></li>
+      <li><span class="bn">Write the thinking down</span>
+        <p>Before the script, a short <b>Why this shape</b> note goes in the post README: what the surprise
+        is, what the hook is doing, where the answer lands, how it ends, what was left out. The reasoning is reviewable;
+        a template is not.</p></li>
+    </ol>
+    <p class="note"><b>Only two things are fixed:</b> it opens on a hook, and it closes on the subscribe line.
+    Everything between them is a decision made for this story.</p>
+    <p class="note"><b>None of this is guessed.</b> Before the hook is written, the topic is searched on
+    YouTube in Hindi: what that audience has already been shown, which openings they have scrolled past, what
+    the comments say people actually found surprising. Three strong Shorts are broken down shot by shot
+    &mdash; first line, beat lengths, how often the picture changes, where the turn lands, how it ends. Then the hook is built from our own story &mdash; knowing
+    what it is standing next to.</p>
+  </section>
+
+  <section class="panel" id="p-timing">
+    <h3>Letting a picture arrive early</h3>
+    <p class="sub">A tool for chosen moments, not a setting applied to every shot.</p>
+    <div class="wave">
+      <div class="blk" style="left:16px;width:158px">&#x936;&#x949;&#x91F; 01</div>
+      <div class="blk" style="left:216px;width:186px">&#x936;&#x949;&#x91F; 02</div>
+      <div class="blk" style="left:446px;width:126px">&#x936;&#x949;&#x91F; 03</div>
+      <div class="blk" style="left:618px;width:200px">&#x936;&#x949;&#x91F; 04</div>
+      <div class="cut plain" style="left:195px"></div><div class="cutlabel plain" style="left:195px">on the pause</div>
+      <div class="cut" style="left:435px"></div><div class="cutlabel" style="left:435px">0.2s early</div>
+      <div class="cut plain" style="left:596px"></div><div class="cutlabel plain" style="left:596px">on the pause</div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--slate)"></i>voice talking</span>
+      <span><i style="background:#f0ebdd;border:1px solid var(--sand)"></i>pause</span>
+      <span><i style="background:var(--tomato)"></i>pulled early on purpose</span>
+    </div>
+    <p class="note"><b>Default:</b> the picture changes in the pause, before its words. That is ordinary and it
+    covers most shots.</p>
+    <p class="note"><b>Pulled early, by choice:</b> on a reveal, a name, a number or the turn, the picture lands
+    <b>0.15&ndash;0.25s ahead of the word</b>, so the eye is already there when it arrives. Named at 3.00s means on
+    screen at 2.80s.</p>
+    <p class="note"><b>Claude decides which shots get it</b> by reading the script, and the plan says why. Pull
+    everything early and nothing feels early. Never on the word, and never after it.</p>
+  </section>
+
+  <section class="panel" id="p-held">
+    <h3>The held shot</h3>
+    <p class="sub">One picture stays. The elements do the work.</p>
+    <div class="heldwrap">
+      <div class="heldimg"><span class="heldtag">0.0s</span><div class="heldcap">&#x92A;&#x939;&#x932;&#x93E;</div></div>
+      <div class="heldimg"><span class="heldtag">1.7s</span><div class="heldcap">&#x926;&#x942;&#x938;&#x930;&#x93E;</div></div>
+      <div class="heldimg"><span class="heldtag">3.4s</span><div class="heldcap">&#x924;&#x940;&#x938;&#x930;&#x93E;</div></div>
+    </div>
+    <p class="heldbar"><span>same picture throughout &mdash; 5 seconds &mdash; one PNG</span></p>
+    <ul class="heldrules">
+      <li><b>The picture does not change.</b> One image is held for the whole stretch, and the items are laid
+        over it one at a time as the voice reaches them.</li>
+      <li><b>When:</b> the voice runs a list, or says several things about one idea. Swapping to a near-identical
+        picture for each item reads as a stutter.</li>
+      <li><b>The 2-second limit does not apply.</b> A held shot runs as long as the stretch does.</li>
+      <li><b>It needs a stated reason</b> in the table. Held because no picture came to mind is not a held shot,
+        it is a gap. <b>One or two per short at most.</b></li>
+    </ul>
+  </section>
+
+  <section class="panel" id="p-colour">
+    <h3>Colour, chosen per story</h3>
+    <p class="sub">There is no channel palette. What is fixed is the thinking, not the hues.</p>
+
+    <div class="cx">
+      <div class="cxrow">
+        <div class="cxswatch"><span style="background:#efe6d4"></span><span style="background:#d8cbb4"></span><span style="background:#8f9aa6"></span><span style="background:#2b3340"></span><b style="background:#e04e26"></b></div>
+        <p><b>The base comes from the story's own world</b> &mdash; what that place, trade and century actually
+        looked like, and the light it had. A workshop with one window, a sea at dawn and a street at noon are
+        not the same picture. Keep it narrow, pale, unsaturated, so it reads as a setting.</p>
+      </div>
+      <div class="cxrow">
+        <div class="cxswatch"><span style="background:#dfe6ea"></span><span style="background:#b9c6cf"></span><span style="background:#7a8b96"></span><span style="background:#26323a"></span><b style="background:#e8a81c"></b></div>
+        <p><b>The accent is a pointing finger, not decoration.</b> One saturated colour, on the thing the line
+        is about. It works because it is the only saturated colour in the frame. Use it twice and it stops
+        pointing.</p>
+      </div>
+    </div>
+
+    <ul class="cxlist">
+      <li><b>Lightness carries it, not hue.</b> In greyscale, does the accent still stand out? If not it will
+        fail on a dim phone, in sunlight, and for the ~8% of men who are red-green colour blind.</li>
+      <li><b>Put the accent opposite the base in temperature.</b> A warm bone world takes a cool accent, a cool
+        grey-blue world takes a warm one. Near-neighbours read as a mistake, not a choice.</li>
+      <li><b>Warm advances, cool recedes.</b> That is how a flat picture gets depth without shading.</li>
+      <li><b>Keep the accent off large areas.</b> On a small object it is a signal; across a wall it is a mood,
+        and it marks nothing.</li>
+      <li><b>Saturation is a budget.</b> Spend nearly all of it on one object, or the eye has nowhere to land.</li>
+    </ul>
+    <p class="note">Still true whatever the colours are: few of them, flat fills, no gloss, no gradients, never
+    muddy &mdash; and <b>the same palette across every shot of a short</b>, so the pictures cut together.</p>
+  </section>
+
+  <section class="panel" id="p-rules">
+    <h3>Seven things that must be true</h3>
+    <p class="sub">Check these before a short is called done.</p>
+    <ul class="hardlist">
+      <li><b>Hook first.</b> Shots 01&ndash;02 are the strongest, oddest picture in the short. Never an establishing shot.</li>
+      <li><b>One thing stays unanswered</b> through shots 01&ndash;04. The mechanism lands at the turn.</li>
+      <li><b>The ending line has its own strong picture</b>, before the subscribe card &mdash; the card never doubles as the payoff.</li>
+      <li><b>No shot reaches 2 seconds</b>, unless it is a held shot with a stated reason. Longer phrases split at a word boundary.</li>
+      <li><b>The whole short stays under 60 seconds.</b> Past that it is no longer a Short.</li>
+      <li><b>The start times only ever rise</b>, and every early arrival was a choice the plan explains.</li>
+      <li><b>The last shot is the subscribe card</b>, with its own picture and the spoken line over it.</li>
+      <li><b>One identical STYLE + PALETTE block</b> in all 22 prompts, so the pictures cut together.</li>
+      <li><b>Badges carry digits and short English words only.</b> Never Devanagari &mdash; image models cannot spell it.</li>
+      <li><b>Every caption element is rendered, not generated.</b> Same reason.</li>
+      <li><b>The highlighted captions exist.</b> A short without them is not finished, whatever else is in it.</li>
+    </ul>
+  </section>
+
+</div></div>
+
+<script>
+var I = {
+  book:'<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h7M8 11h7"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  wave:'<path d="M3 12h2M7 7v10M11 4v16M15 8v8M19 11h2"/>',
+  grid:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',
+  pen:'<path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-2 4 4"/>',
+  motion:'<rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/>',
+  film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16"/>',
+  cap:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 13h5M15 13h2"/>',
+  up:'<path d="M12 20V5"/><path d="M6 11l6-6 6 6"/><path d="M4 21h16"/>'
+};
+function svg(name, color){
+  return '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="' + color +
+    '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + I[name] + '</svg>';
+}
+
+var STEPS = [
+  { n:1, who:"me", ic:"book", t:"Research and script",
+    li:["<b>Research is two jobs.</b> The facts, and the audience. Both before a line is written.",
+        "<b>The facts</b> &mdash; sources into the README. The surprise gets checked hardest, because it becomes the hook and the title.",
+        "<b>The audience</b> &mdash; made for Indian viewers, in Hindi, on a phone. Search the topic in Hindi, read the hooks that are working, break 3 strong Shorts down shot by shot, read the comments on them, and write it into the README. A hook written without this is a guess.",
+        "<b>The ending lands as hard as the hook</b> &mdash; a twist, the held-back answer, or a flip of the opening, just before the subscribe line. Read it like a viewer and cut the slow parts before the voice.",
+        "<b>No fixed length</b> and <b>no template</b>. The story decides both. Under 60 seconds is the only hard limit.",
+        "Two fixed points: <b>opens on a hook</b>, <b>closes on the subscribe line</b>. The thinking goes in the README as a <b>Why this shape</b> note."],
+    out:"short/script.txt" },
+  { n:2, who:"anand", ic:"mic", t:"Make the voice",
+    li:["ElevenLabs, the <b>Morgan</b> voice the channel already uses.",
+        "Drop the file in. Nothing else is needed from you here."],
+    out:"short/voice.mp3" },
+  { n:3, who:"me", ic:"wave", t:"Measure the voice",
+    li:["The one step with <b>no judgement in it</b> &mdash; the numbers come out of the audio with <code>silencedetect</code>, never out of an estimate.",
+        "<b>Not a list of numbers.</b> Each block is written with the words it carries, so the file reads as <i>these words, here</i>.",
+        "The thinking carries across: mark which block is the hook, which hold the answer back, which lands it.",
+        "Separate <b>real beats</b> from breathing gaps under 0.2s. Only a real beat can carry a meaningful change of picture.",
+        "<b>Mark the list runs</b> &mdash; where the voice enumerates. A run becomes one held shot later, so it is spotted here."],
+    out:"short/timings.txt" },
+  { n:4, who:"both", ic:"grid", t:"Shot plan",
+    li:["<b>No fixed number of scenes or shots.</b> Both fall out of the script. One shot per ~1.5s of voice is a rhythm to check against, never a quota to fill.",
+        "<b>Shots answer to the script, not the clock.</b> If the plan cannot name the words a shot serves, the shot is cut.",
+        "<b>Default:</b> the picture changes in the pause, before its words. <b>On chosen moments only</b> &mdash; a reveal, a name, the turn &mdash; it is pulled <b>0.15&ndash;0.25s ahead</b> of the word. Claude picks which, and says why.",
+        "No shot reaches 2s &mdash; except a <b>held shot</b>: when the voice runs a list, one image holds and the captions step over it.",
+        "The hook opens it, the subscribe card closes it, and the table says which is which."],
+    out:"short/shots-00-33s.md", gate:"your OK here" },
+  { n:5, who:"me", ic:"pen", t:"Write every prompt",
+    li:["<b>The style is settled: the editorial vector look.</b> Never asked per short, never mixed.",
+        "<b>One file per shot.</b> Nothing is attached &mdash; the STYLE and PALETTE blocks sit inside each prompt, word for word identical in all of them, so the pictures cut together.",
+        "Every prompt opens <b>9:16 vertical, 4K</b>. <b>Full screen, never divided</b> &mdash; composed to read edge to edge, with nothing set aside for captions or anything else.",
+        "A <code>Save as:</code> line fixes the PNG name, and that name is the edit order.",
+        "Written all at once to the end. No approval per shot."],
+    out:"short/shots/01-name.md &hellip;" },
+  { n:6, who:"anand", ic:"image", t:"Generate the images",
+    li:["Claude writes <b>CODEX-PROMPT.md</b> &mdash; one block that drives the whole set.",
+        "You paste that block into Codex with the folder open, and it runs on its own: walks 01&rarr;22 in order, sends each prompt untouched, saves each PNG.",
+        "It <b>skips any PNG already there</b>, so rerunning is safe. To redo one shot, delete that PNG and run again.",
+        "When they land, check every badge for spelling."],
+    out:"short/generated-images/" },
+  { n:7, who:"both", ic:"motion", t:"Image-to-video clips",
+    li:["Read the shot table (<code>on screen</code> seconds) and inspect every finished PNG in <code>generated-images/</code>.",
+        "<b>Convert possible shots into MP4 clips</b> from those exact PNGs (image-based video, never from scratch) where motion adds clarity or life.",
+        "Match each clip to that shot's <b>exact duration in seconds</b>. Static shots stay as PNGs.",
+        "Strip or mute raw clip audio so it never clashes with the main voiceover."],
+    out:"short/generated-videos/" },
+  { n:8, who:"me", ic:"film", t:"Merge and cut the video",
+    li:["One command: <code>make_short.py</code> reads the shot table, takes <code>generated-videos/*.mp4</code> where present or falls back to <code>generated-images/*.png</code>, and merges them with <code>voice.mp3</code>.",
+        "<b>Keep any background sound low</b> (~-22 dB / 8% gain) so the main Hindi voiceover stays loud and clearly audible.",
+        "Out comes <b>1080&times;1920 at 30fps</b>. A missing shot is covered by holding the one before it, and its number is printed.",
+        "Check audio clarity and pull 8&ndash;10 frames to verify against the table."],
+    out:"short/&lt;slug&gt;-short.mp4" },
+  { n:9, who:"me", ic:"cap", t:"Captions",
+    li:["<b>Decided here, not earlier.</b> Claude reads the script, the images and the image prompts, then picks where each caption sits so it never covers the subject.",
+        "<b>Highlighted captions are the point</b> &mdash; short words rendered as transparent PNG elements and dropped onto the picture one at a time with a bounce.",
+        "<b>Rendered, never AI-generated.</b> Image models cannot spell Devanagari, so the text is drawn by a render script.",
+        "<b>The look is chosen per short</b> from the picture it sits on. There is no fixed caption style to copy.",
+        "A clean continuous caption of the whole script is optional. The animated highlights are not."],
+    out:"short/caption-elements/ + captions.md" },
+  { n:10, who:"anand", ic:"up", t:"Upload",
+    li:["Claude hands over the <b>YouTube title and description</b>, written out and ready to paste.",
+        "Hinglish in Latin script, the way the channel already writes it. <b>No emoji needed.</b>",
+        "Under 60s and 9:16 posts as a Short on its own. <b>No thumbnail</b> &mdash; name the best frame instead.",
+        "Then the idea moves to <i>Published</i> and a row goes into <b>PUBLISHED.md</b>.",
+        "<b>Then the folder is cleaned down to two files:</b> the mp4 and <code>upload.md</code>. Images, video clips, background audio, voice, prompts and the README are all deleted &mdash; sources move into <code>upload.md</code> first."],
+    out:"short/upload.md" }
+];
+
+var LEFT0 = 180, GAP = 580;
+var board = document.getElementById("board");
+var chips = document.getElementById("chips");
+var ACC = { me:"#e8a81c", anand:"#e04e26", both:"#8294ad" };
+
+STEPS.forEach(function(s, i){
+  var x = LEFT0 + i * GAP;
+  var el = document.createElement("article");
+  el.className = "step " + s.who;
+  el.id = "step" + s.n;
+  el.style.left = x + "px";
+  var whoLabel = s.who === "me" ? "Claude" : (s.who === "anand" ? "Anand" : "Claude + Anand");
+  el.innerHTML =
+    '<div class="head"><span class="num">' + (s.n < 10 ? "0" + s.n : s.n) + '</span>' +
+      '<span class="icon">' + svg(s.ic, ACC[s.who]) + '</span></div>' +
+    '<h2>' + s.t + '</h2>' +
+    '<span class="who">' + whoLabel + '</span>' +
+    '<ul>' + s.li.map(function(l){ return "<li>" + l + "</li>"; }).join("") + '</ul>' +
+    '<div class="out"><span>leaves</span><b>' + s.out + '</b></div>';
+  board.appendChild(el);
+
+  if (s.gate){
+    var g = document.createElement("div");
+    g.className = "gate";
+    g.dataset.for = "step" + s.n;
+    g.style.left = x + "px";
+    g.innerHTML = "<span>" + s.gate + "</span>";
+    board.appendChild(g);
+  }
+
+  var c = document.createElement("button");
+  c.textContent = s.n;
+  c.title = s.t;
+  c.addEventListener("click", function(){ flyTo(x - 70, 70, 1); });
+  chips.appendChild(c);
+});
+
+// ---------------- pan and zoom ----------------
+var stage = document.getElementById("stage");
+var zoomval = document.getElementById("zoomval");
+var W = 7320, H = 1700;
+var scale = 1, tx = 0, ty = 0, MIN = 0.04, MAX = 2.6;
+
+// put each gate under its own card, then size the board to whatever the content needs
+function measure(){
+  document.querySelectorAll(".gate").forEach(function(g){
+    var card = document.getElementById(g.dataset.for);
+    if (card) g.style.top = (card.offsetTop + card.offsetHeight + 18) + "px";
+  });
+  var r = 0, b = 0;
+  document.querySelectorAll("#board > *").forEach(function(el){
+    r = Math.max(r, el.offsetLeft + el.offsetWidth);
+    b = Math.max(b, el.offsetTop + el.offsetHeight);
+  });
+  W = r + 180; H = b + 90;
+  board.style.width = W + "px";
+  board.style.height = H + "px";
+}
+
+function apply(){
+  board.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")";
+  zoomval.textContent = Math.round(scale * 100) + "%";
+}
+function clamp(s){ return Math.min(MAX, Math.max(MIN, s)); }
+function zoomAt(px, py, f){
+  var next = clamp(scale * f);
+  if (next === scale) return;
+  var rect = stage.getBoundingClientRect();
+  var x = px - rect.left, y = py - rect.top;
+  tx = x - (x - tx) * (next / scale);
+  ty = y - (y - ty) * (next / scale);
+  scale = next; apply();
+}
+function flyTo(bx, by, s){
+  board.style.transition = "transform .36s cubic-bezier(.4,0,.2,1)";
+  scale = clamp(s);
+  tx = 50 - bx * scale;
+  ty = 40 - by * scale;
+  apply();
+  setTimeout(function(){ board.style.transition = ""; }, 400);
+}
+function fit(){
+  var pad = 40;
+  scale = clamp(Math.min((stage.clientWidth - pad * 2) / W, (stage.clientHeight - pad * 2) / H));
+  tx = (stage.clientWidth - W * scale) / 2;
+  ty = (stage.clientHeight - H * scale) / 2;
+  apply();
+}
+
+stage.addEventListener("wheel", function(e){
+  e.preventDefault();
+  zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+}, { passive:false });
+
+var pointers = {}, dragging = false, lastX = 0, lastY = 0, lastDist = 0;
+stage.addEventListener("pointerdown", function(e){
+  pointers[e.pointerId] = { x:e.clientX, y:e.clientY };
+  if (Object.keys(pointers).length === 1){
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    stage.classList.add("drag"); stage.setPointerCapture(e.pointerId);
+  }
+});
+stage.addEventListener("pointermove", function(e){
+  if (!pointers[e.pointerId]) return;
+  pointers[e.pointerId] = { x:e.clientX, y:e.clientY };
+  var ids = Object.keys(pointers);
+  if (ids.length >= 2){
+    var a = pointers[ids[0]], b = pointers[ids[1]];
+    var d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (lastDist > 0) zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / lastDist);
+    lastDist = d;
+    return;
+  }
+  if (!dragging) return;
+  tx += e.clientX - lastX; ty += e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  apply();
+});
+function up(e){
+  delete pointers[e.pointerId];
+  if (Object.keys(pointers).length < 2) lastDist = 0;
+  if (Object.keys(pointers).length === 0){ dragging = false; stage.classList.remove("drag"); }
+}
+stage.addEventListener("pointerup", up);
+stage.addEventListener("pointercancel", up);
+
+document.getElementById("in").addEventListener("click", function(){
+  zoomAt(stage.clientWidth / 2, stage.clientHeight / 2 + 68, 1.3);
+});
+document.getElementById("out").addEventListener("click", function(){
+  zoomAt(stage.clientWidth / 2, stage.clientHeight / 2 + 68, 1 / 1.3);
+});
+document.getElementById("fit").addEventListener("click", fit);
+window.addEventListener("keydown", function(e){
+  if (e.key === "+" || e.key === "=") zoomAt(innerWidth / 2, innerHeight / 2, 1.3);
+  if (e.key === "-") zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.3);
+  if (e.key === "0") fit();
+});
+window.addEventListener("resize", function(){ measure(); fit(); });
+measure(); fit();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ measure(); fit(); });
+</script>
+</body>
+</html>

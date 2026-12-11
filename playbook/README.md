@@ -1,7 +1,8 @@
-# Playbook — long 16:9 videos
+# Playbook — long 16:9 videos and 9:16 shorts
 
 Reusable know-how collected while making posts, so each new video starts here instead of re-researching.
-From 2026-11-24 the channel makes only long 16:9 videos from still images with a Hindi voice. The Shorts-era
+The channel makes long 16:9 videos from still images with a Hindi voice, and from 1 Dec 2026
+standalone 9:16 shorts as well. The Shorts-era
 files (NICHE.md, image-shorts.md, story-formula.md, post-template.md, thumbnail.md, threejs-video.md) and the
 `thumbnail-prompt` skill were removed on 1 Dec 2026; anything still worth keeping from them lives in the files
 below. A video still needs a thumbnail — write its prompt the same way as the shots, 16:9, using the post's
@@ -10,10 +11,12 @@ design file.
 | File | Read it when |
 |------|--------------|
 | [long-form-workflow.md](long-form-workflow.md) | **Start here for every video:** idea, script, voice, shot plan, prompts, images, naming, edit, chat style |
-| [long-form-images.md](long-form-images.md) | Making the images: 3D look, movie-screen spacing, natural colours, prompt lessons, words that mislead image models |
+| [short-form-workflow.md](short-form-workflow.md) | **Start here for every 9:16 short:** script, measured cuts, Codex image run, image-to-video MP4 clips, `make_short.py` merge + low-volume bg audio, captions, upload |
+| [short-process.html](short-process.html) | **The ten steps as a zoomable picture** — open in a browser. Kept in step with the two files above it (10 Dec 2026) |
+| [CAPTIONS-SHORTS.md](CAPTIONS-SHORTS.md) | **Caption design for every 9:16 short** — pill, type, colours, motion, safe zones (6 Dec 2026) |
 | [DESIGN.md](DESIGN.md) | The default style file attached to every image prompt |
 | [DESIGN-ILLUSTRATION.md](DESIGN-ILLUSTRATION.md) | The illustration style, when a post picks it |
-| [DESIGN-VECTOR-EDITORIAL.md](DESIGN-VECTOR-EDITORIAL.md) | The editorial vector style (used by `cctv-se-pehle-police`) |
+| [DESIGN-VECTOR-EDITORIAL.md](DESIGN-VECTOR-EDITORIAL.md) | The editorial vector style — **every short uses this**, and long videos that pick it |
 | [RULES-ANY-CHANNEL.md](RULES-ANY-CHANNEL.md) | Scene, prompt and image rules without any topic, to copy into another channel or use for another script (25 Nov 2026) |
 
 ## New video, start to finish

@@ -14,7 +14,7 @@ painted illustration) or this one. Never mix two.
 
 ## Year badge
 - Only when the scene message names the badge words. One badge per image, never two.
-- Top left corner, clearly inside the picture, with empty space between it and both edges. Never in the lowest fifth (that space is the Hindi caption).
+- Top left corner, clearly inside the picture, with empty space between it and both edges. Never low down in the picture, where the caption sits.
 - A solid rounded rectangle, deep ink-navy, about 12% of the picture width and 7% of its height.
 - Inside it, the words in bright amber-yellow, modern heavy geometric sans-serif, all capitals, letter-spaced, centred.
 - Digits and short English words only (1897, TODAY, LONDON). **Never Devanagari — image models cannot spell it.**
@@ -34,15 +34,42 @@ painted illustration) or this one. Never mix two.
 - The horizon is low. The upper half of the picture is open sky or an open plain wall.
 - At most three important things, far apart, each one fully visible, with wide empty space between them.
 - The main thing is the biggest and clearest and stands near the centre.
-- Nothing important is cut off or close to an edge. The lowest fifth is plain and empty for the Hindi caption.
+- Nothing important is cut off or close to an edge.
+- **Captions (6 Dec 2026):** in a **9:16 short** the picture is full-bleed — no band is left empty, because the
+  caption carries its own background ([CAPTIONS-SHORTS.md](CAPTIONS-SHORTS.md)). Just keep the most important
+  detail away from the centre at about 71% of the height, where the caption pill sits. In a **long 16:9 video**
+  that picks this look, the old rule still stands: the lowest fifth is plain and empty.
 - Inside a room, the same rule: one flat wall facing the viewer, furniture lined up parallel to it.
 
-## Colour
-- A small palette: four or five colours in the whole picture and nothing more.
-- Base: warm off-white or bone, pale sand, soft slate grey-blue, deep ink-navy.
-- One or two saturated accents at most — tomato red, mustard yellow, jade green or dusty rose — on small things like an awning, a roof, a door or a crate.
-- Everything else stays pale and muted so the accents carry the eye. Flat, printed colour, not glossy.
-- Not golden, not neon, not dark and heavy, never muddy.
+## Colour — chosen per short, not fixed
+**There is no channel palette** (Anand, 6 Dec 2026). The colours are picked for each short from its own story,
+and written into the PALETTE block that every shot of that short then shares, word for word. What is fixed is
+the *thinking*, not the hues.
+
+**Where the base comes from.** The story's own world decides it: what that place, trade and century actually
+looked like, and what the light was like there. A workshop lit by one window, a sea at dawn and a Calcutta
+street at noon are not the same picture and should not share a palette. Keep the base narrow, pale and
+unsaturated, so it reads as a setting rather than competing for attention.
+
+**The accent is a pointing finger, not decoration.** One saturated colour, reserved for the thing the line is
+about. It works because it is the only saturated colour in the frame — the eye is drawn with no instruction
+and no arrow. Use it twice in a picture and it stops pointing.
+
+**How to choose it, as a designer would:**
+- **Lightness has to carry it, not hue.** Convert the pair to greyscale in your head: if the accent vanishes
+  against its background, it will fail on a dim phone, in sunlight, and for the ~8% of men who are
+  red-green colour blind. A dark accent on a pale base, or the reverse, always survives.
+- **Put the accent opposite the base in temperature.** A warm bone-and-sand world takes a cool accent; a cool
+  grey-blue world takes a warm one. Near-neighbours on the wheel read as a mistake rather than a choice.
+- **Warm advances, cool recedes.** Put the warm one on what should come forward, the cool one on depth and
+  distance. This is how a flat vector picture gets space without shading.
+- **Keep the accent off large areas.** On a small object it is a signal; across a wall it is a mood, and it
+  stops marking anything.
+- **Saturation is a budget.** Spend nearly all of it on one object. Everything else stays muted, or the
+  picture turns into noise and the eye has nowhere to land.
+
+**Still true whatever the colours are:** a small number of them, flat printed fills, no gloss, no gradients,
+no neon, never muddy, and the same palette across every shot of a short so the pictures cut together.
 
 ## Light
 - Flat even light across the whole picture. Daylight unless the scene message says otherwise.
